@@ -132,3 +132,21 @@ test('所有状态都产出合法 SVG 闭合标签', () => {
     assert.equal((svg.match(/<\/svg>/g) ?? []).length, 1)
   }
 })
+
+test('动图钩子：会动的鸟包呼吸组和眨眼组，paused 不再眨眼', () => {
+  for (const state of ['idle', 'working', 'alert'] as const) {
+    const svg = birdSvg('bot_1', { state })
+    // 呼吸组包住整只鸟（working 的环在外面，不跟着一起呼吸）
+    assert.match(svg, /<g class="bird-bob">/)
+    assert.match(svg, /<g class="bird-eyes">/)
+    assert.equal((svg.match(/<g class="bird-eyes">/g) ?? []).length, 1)
+  }
+
+  // working 环在呼吸组之前（兄弟节点），环自己的动画不被呼吸叠加
+  assert.ok(birdSvg('bot_1', { state: 'working' }).indexOf('bird-ring') < birdSvg('bot_1', { state: 'working' }).indexOf('class="bird-bob"'))
+
+  // paused 已经是闭眼弧线：保留呼吸（睡着的鸟也在呼吸），但不眨眼
+  const paused = birdSvg('bot_1', { state: 'paused' })
+  assert.match(paused, /<g class="bird-bob">/)
+  assert.doesNotMatch(paused, /bird-eyes/)
+})
