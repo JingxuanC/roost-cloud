@@ -570,6 +570,31 @@ button {
   display: block;
 }
 
+/* Bot 小鸟的「动图」：整只鸟呼吸 + 定时眨眼（bot-avatar.md §5）。
+   一套 CSS 驱动同一份 SVG，任意尺寸都清晰，不需要 GIF。 */
+.avatar .bird-bob {
+  transform-box: view-box;
+  transform-origin: 48px 48px;
+  animation: bird-bob 4s ease-in-out infinite;
+}
+
+@keyframes bird-bob {
+  0%, 100% { transform: translateY(0.6px) scale(0.975); }
+  50% { transform: translateY(-2px) scale(1.03); }
+}
+
+.avatar .bird-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bird-blink 5.2s ease-in-out infinite;
+}
+
+/* 一次闭眼约 80ms：够快，像眨眼而不是「眯眼」。 */
+@keyframes bird-blink {
+  0%, 89%, 96%, 100% { transform: scaleY(1); }
+  92%, 93.5% { transform: scaleY(0.06); }
+}
+
 /* Bot 小鸟：只有「正在工作」才允许一道很慢的呼吸环（bot-identity.md §7）。 */
 .avatar .bird-ring {
   transform-origin: 48px 48px;
@@ -582,6 +607,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .avatar .bird-bob, .avatar .bird-eyes { animation: none; }
   .avatar .bird-ring { animation: none; opacity: 0.3; }
 }
 

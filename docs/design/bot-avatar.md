@@ -87,16 +87,21 @@ Roost 是「栖木 / 鸟舍」：Bot 住在这里，所以 **Bot 就是鸟**。
 - 配饰不是唯一线索：名字、角色文字、鸟形同时存在；20px 下细配饰只做辅助。
 - 六个配饰：`none / glasses / headphones / tie / hardhat / crown`；`tie` 留给后续「正式场合」角色。
 
-## 5. 状态（只允许一种动画）
+## 5. 状态与动效（活着，但不吵）
+
+参考 Grok Bot 头像的「动图感」：头像不是一张静态图标，而是会呼吸、会眨眼的小生命。
+动效由同一份 SVG + `styles.css` 驱动，不用 GIF：任意尺寸都清晰，颜色跟主题走，
+`prefers-reduced-motion` 下全部回到静态。
 
 | 状态 | 表现 |
 |---|---|
-| `idle` | 正常站立 |
-| `working` | 外圈 2.4s 呼吸环（唯一动画；`prefers-reduced-motion` 下静止） |
-| `paused` | 整只去饱和（opacity 0.55），闭眼弧线 |
+| `idle` | 4s 呼吸（上下 2/96、缩放 0.975↔1.03）+ 5.2s 一次眨眼（约 80ms） |
+| `working` | idle 动效 + 外圈 2.4s 呼吸环（环绕在呼吸组外，两种动画不叠加） |
+| `paused` | 整只去饱和（opacity 0.55），闭眼弧线；保留呼吸，不眨眼 |
 | `alert` | 眉眼上扬、瞳孔上移——「需要你」 |
 
-**不做**：不闪、不跳、不在列表里同时动多个（安静优先，沿用 bot-identity §7）。
+**不做**：不闪、不跳、不做夸张形变（不做挤压/拉长/整只旋转）；多只鸟同相位、低幅度，
+不抢消息的注意力（沿用 bot-identity §7 的「安静优先」）。
 
 ## 5.5 群聊图标（鸟头拼合）
 
@@ -130,9 +135,9 @@ Roost 是「栖木 / 鸟舍」：Bot 住在这里，所以 **Bot 就是鸟**。
 
 ## 8. 实现
 
-- `apps/web/lib/bird.js`：`birdSpecFor(id)`、`birdSvg(id, {size, state, label, role, accessory})`、`accessoryForRole/accessoryForId`、`BIRD_SPECIES/PALETTES/STATES/MOODS/ACCESSORIES`。
+- `apps/web/lib/bird.js`：`birdSpecFor(id)`、`birdSvg(id, {size, state, label, role, accessory})`、`accessoryForRole/accessoryForId`、`BIRD_SPECIES/PALETTES/STATES/MOODS/ACCESSORIES`。SVG 里两个动效钩子：`<g class="bird-bob">`（整只）+ `<g class="bird-eyes">`（会眨眼的鸟；`paused` 不包）。
 - `apps/web/lib/dom.js`：`botAvatar()` 无上传图时改用 `birdSvg`（带角色配饰）；人类 `avatar()` 仍用 glyph。
 - `apps/web/app.js`：`roomFlock()` 生成房间鸟头拼合；侧栏房间与房间页标题使用。
-- `apps/web/styles.css`：`.bird-ring` 呼吸环 + reduced-motion。
-- 测试：`apps/web/test/bird.test.ts`（确定性、物种/配色覆盖、状态、转义、尺寸回退）。
+- `apps/web/styles.css`：`.bird-bob` 呼吸（`transform-box: view-box`，绕 48,48）、`.bird-eyes` 眨眼（`transform-box: fill-box`）、`.bird-ring` 工作环，均在 reduced-motion 下关闭。
+- 测试：`apps/web/test/bird.test.ts`（确定性、物种/配色覆盖、状态、转义、尺寸回退、动效钩子）。
 - 预览图：`docs/assets/bot-birds.png`（物种/配色/尺寸/状态/列表）、`docs/assets/bot-birds-app.png`（真实应用内）。
